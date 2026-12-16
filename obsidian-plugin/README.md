@@ -1,6 +1,6 @@
-# Live Wallpaper Bridge (Obsidian plugin)
+# Notes Backdrop Bridge (Obsidian plugin)
 
-A small companion plugin for [obsidian-live-wallpaper](../README.md). It gives the
+A small companion plugin for [notes-backdrop-web](../README.md). It gives the
 wallpaper server Obsidian's own view of your vault instead of the server's regex scan:
 
 - **graph.json**: every note, its resolved links (Obsidian's own link resolution),
@@ -20,7 +20,7 @@ writes again.
 1. Create the folder `<your vault>/.obsidian/plugins/live-wallpaper-bridge/`.
 2. Copy `main.js` and `manifest.json` from this directory into it.
 3. In Obsidian open **Settings → Community plugins**, turn off Restricted mode if it is on,
-   click the reload icon next to "Installed plugins", and enable **Live Wallpaper Bridge**.
+   click the reload icon next to "Installed plugins", and enable **Notes Backdrop Bridge**.
 4. Within a couple of seconds `graph.json` and `active.json` appear in that folder, and the
    wallpaper settings page shows "Live graph source: Obsidian plugin".
 

@@ -399,7 +399,7 @@ const GROUPS = {
   ],
   vault: [
     { k: 'showUnresolvedLinks', t: 'toggle', label: 'Unresolved links', hint: "Ghost nodes for [[links]] to notes that don't exist yet" },
-    { k: 'graphSource', t: 'select', label: 'Graph source', hint: 'Obsidian plugin needs the Live Wallpaper Bridge plugin. Auto uses it while it is up to date.', opts: [['auto', 'Auto'], ['scan', 'Vault scan'], ['obsidian', 'Obsidian plugin']] },
+    { k: 'graphSource', t: 'select', label: 'Graph source', hint: 'Obsidian plugin needs the Notes Backdrop Bridge plugin. Auto uses it while it is up to date.', opts: [['auto', 'Auto'], ['scan', 'Vault scan'], ['obsidian', 'Obsidian plugin']] },
     { k: 'highlightActiveNote', t: 'toggle', label: 'Highlight open note', hint: 'Ring the note open in Obsidian (needs the bridge plugin)' }
   ],
   performance: [
@@ -801,7 +801,9 @@ $('saveCustomForm').addEventListener('submit', async e => {
 
 async function migrateLocalPresets(defaults) {
   let stored;
-  try { stored = JSON.parse(localStorage.getItem('vaultwallpaper-custom') || '[]'); } catch (e) { return; }
+  // 'vaultwallpaper-custom' is the key from before the rename to Notes Backdrop.
+  const keys = ['notes-backdrop-custom', 'vaultwallpaper-custom'];
+  try { stored = keys.flatMap(k => JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { return; }
   if (!Array.isArray(stored) || !stored.length) return;
   let ok = true;
   for (const p of stored) {
@@ -813,7 +815,8 @@ async function migrateLocalPresets(defaults) {
       CUSTOM = await postCustomPreset(String(p.name).slice(0, 60), config);
     } catch (e) { ok = false; }
   }
-  if (ok) { try { localStorage.removeItem('vaultwallpaper-custom'); } catch (e) { /* ignore */ } }
+  // Only the browser's copy is cleared, once the presets are saved in custom-presets.json.
+  if (ok) { try { keys.forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ } }
 }
 
 async function loadPresets() {
@@ -985,12 +988,13 @@ $('exportPng').addEventListener('click', () => {
 (function () {
   const btn = $('themeToggle');
   let saved = null;
-  try { saved = localStorage.getItem('vaultwallpaper-theme'); } catch (e) { /* storage blocked */ }
+  // 'vaultwallpaper-theme' is the key from before the rename to Notes Backdrop.
+  try { saved = localStorage.getItem('notes-backdrop-theme') || localStorage.getItem('vaultwallpaper-theme'); } catch (e) { /* storage blocked */ }
   if (saved === 'light') { document.body.classList.add('light'); btn.innerHTML = '&#9790;'; }
   btn.addEventListener('click', () => {
     const isLight = document.body.classList.toggle('light');
     btn.innerHTML = isLight ? '&#9790;' : '&#9788;';
-    try { localStorage.setItem('vaultwallpaper-theme', isLight ? 'light' : 'dark'); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('notes-backdrop-theme', isLight ? 'light' : 'dark'); } catch (e) { /* ignore */ }
   });
 })();
 

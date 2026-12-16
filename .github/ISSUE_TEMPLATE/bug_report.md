@@ -17,7 +17,7 @@ A clear description of the bug.
 - OS: (macOS / Windows / Linux + version)
 - Wallpaper host: (Plash / Lively / other)
 - Node version: (`node -v`)
-- Obsidian Live Wallpaper version:
+- Notes Backdrop for the web version:
 - Approx. vault size: (notes / links)
 - Preset in use:
 

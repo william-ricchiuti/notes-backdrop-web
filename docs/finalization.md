@@ -1,6 +1,6 @@
 # Finalization
 
-A take-stock pass on what's left to call Obsidian Live Wallpaper "done." The
+A take-stock pass on what's left to call Notes Backdrop for the web "done." The
 heavy engineering already exists — the six-phase large-vault performance work
 (`perf-roadmap.md`), the worker-based simulation, viewport culling, the glow
 sprite atlas, and an 18-preset theme system designed against five orthogonal
@@ -59,8 +59,8 @@ just polish:
   node on each scene-tuning refresh; the order is cached and invalidated only on
   graph reload.
 - **Deeper idle throttle** — after 30s calm the loop steps from 30fps to ~15fps.
-- **`npx` / CLI runner** — `npx obsidian-live-wallpaper --vault <path> [--port N]`
-  (and `olw`) scaffold a config in the working directory and start the server
+- **`npx` / CLI runner** — `npx notes-backdrop-web --vault <path> [--port N]`
+  (and `notes-backdrop-web`) scaffold a config in the working directory and start the server
   without cloning; static assets are still served from the installed package.
 
 ## Shipped in the feature pass
@@ -100,7 +100,7 @@ items noted under "Remaining" below.
   blank-frame class; a perceptual pixel diff would catch subtler color/layout
   drift. Deferred — it needs an image-diff dependency and a pinned headless
   environment to avoid font-rendering flake across machines.
-- **Homebrew cask / bespoke installer.** `npx obsidian-live-wallpaper` is already
+- **Homebrew cask / bespoke installer.** `npx notes-backdrop-web` is already
   the one-line install; a cask adds reach but also a separate tap to maintain.
 
 ## How to regenerate preset thumbnails

@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- **Renamed to Notes Backdrop for the web** (was Obsidian Live Wallpaper). The npm package is now `notes-backdrop-web` with the commands `notes-backdrop-web` and `nbw` (`obsidian-live-wallpaper` and `olw` are retired); the repository is `william-ricchiuti/notes-backdrop-web`. The native Mac app is [Notes Backdrop](https://github.com/william-ricchiuti/notes-backdrop).
+- Default config file `notes-backdrop.config.json`; an existing `obsidian-live-wallpaper.config.json` in the working folder is still used when the new one isn't there. `NOTES_BACKDROP_CONFIG` joins `OLW_CONFIG` (still read).
+- `/api/state` reports `app: "notes-backdrop-web"`; a running 1.x server (`obsidian-live-wallpaper`) is still recognised as the same app.
+- Settings page storage keys `notes-backdrop-theme` / `notes-backdrop-custom`; the old `vaultwallpaper-*` keys are still read.
+- PNG exports are named `notes-backdrop-<date>.png`. The bridge plugin is shown as Notes Backdrop Bridge.
+
+### Unchanged on purpose
+- The bridge plugin id and folder `live-wallpaper-bridge`, and the autostart names (`com.obsidian-live-wallpaper.<hash>`, `obsidian-live-wallpaper-<hash>.service` and log, `ObsidianLiveWallpaper-<hash>` task), so `notes-backdrop-web install` replaces an old login item instead of adding a second one.
+
 ## [1.3.0] - 2026-11-05
 
 ### Added

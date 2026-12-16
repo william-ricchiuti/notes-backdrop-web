@@ -4,12 +4,14 @@ const http = require('http');
 const zlib = require('zlib');
 const chokidar = require('chokidar');
 
-// Config path: --config <file> or OLW_CONFIG win over the package-local
-// config.json, so `npm start` and the npx CLI can point at the same file.
+// Config path: --config <file>, NOTES_BACKDROP_CONFIG or OLW_CONFIG (its name before the
+// rename to Notes Backdrop, still read) win over the package-local config.json, so
+// `npm start` and the npx CLI can point at the same file.
 function configPathFromArgs(argv = process.argv.slice(2), env = process.env) {
   const i = argv.indexOf('--config');
   if (i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('-')) return path.resolve(argv[i + 1]);
-  if (env.OLW_CONFIG) return path.resolve(env.OLW_CONFIG);
+  const fromEnv = env.NOTES_BACKDROP_CONFIG || env.OLW_CONFIG;
+  if (fromEnv) return path.resolve(fromEnv);
   return path.join(__dirname, 'config.json');
 }
 const cfgPath = configPathFromArgs();
@@ -183,7 +185,10 @@ const EVENT_HEADERS = {
 const MAX_BODY_BYTES = 1e6;
 // Sent by /api/state so a second instance can tell "our server already holds
 // the port" apart from an unrelated program.
-const APP_ID = 'obsidian-live-wallpaper';
+const APP_ID = 'notes-backdrop-web';
+// What /api/state said before the rename (obsidian-live-wallpaper 1.x). A server of the old
+// version on the port is still "us": a second instance exits instead of fighting it.
+const LEGACY_APP_IDS = ['obsidian-live-wallpaper'];
 
 // Asks whatever is listening on `port` whether it is this app. Resolves true
 // only for a JSON /api/state reply carrying APP_ID.
@@ -194,7 +199,10 @@ function probeOwnInstance(port, timeoutMs = 1500) {
       res.setEncoding('utf8');
       res.on('data', c => { if (body.length < 4096) body += c; });
       res.on('end', () => {
-        try { resolve(JSON.parse(body).app === APP_ID); } catch (_) { resolve(false); }
+        try {
+          const app = JSON.parse(body).app;
+          resolve(app === APP_ID || LEGACY_APP_IDS.includes(app));
+        } catch (_) { resolve(false); }
       });
     });
     req.on('timeout', () => { req.destroy(); resolve(false); });
@@ -2095,12 +2103,12 @@ async function startApp(options = {}) {
       if (await probeOwnInstance(port)) {
         // A second launch (login item + manual start, launchd + npm start) is
         // not an error: the wallpaper is already being served.
-        console.log(`obsidian-live-wallpaper is already running at http://127.0.0.1:${port} — nothing to do.`);
+        console.log(`notes-backdrop-web is already running at http://127.0.0.1:${port} — nothing to do.`);
         process.exit(0);
       }
       console.error(`Port ${port} is already in use by another program. Pick a different port:`);
       console.error(`  • edit "port" in ${state.configPath}`);
-      // Only the npx/olw CLI parses --port; `npm start` reads the config file.
+      // Only the npx/notes-backdrop-web CLI parses --port; `npm start` reads the config file.
       if (options.portFlag) console.error(`  • or start with a free port, e.g. ${options.portFlag} ${port + 1}`);
       console.error('Then point your wallpaper host at the new http://127.0.0.1:<port> URL.');
     } else {

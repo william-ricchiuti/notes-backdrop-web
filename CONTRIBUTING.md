@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for your interest in improving Obsidian Live Wallpaper.
+Thanks for your interest in improving Notes Backdrop for the web.
 
 ## Development setup
 
 ```bash
-git clone https://github.com/william-ricchiuti/obsidian-live-wallpaper.git
-cd obsidian-live-wallpaper
+git clone https://github.com/william-ricchiuti/notes-backdrop-web.git
+cd notes-backdrop-web
 npm install
 cp config.example.json config.json   # then set vaultPath
 npm start

@@ -3097,7 +3097,7 @@ async function exportPng() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vault-wallpaper-' + dayKey() + '.png';
+    a.download = 'notes-backdrop-' + dayKey() + '.png';
     document.body.appendChild(a);
     a.click();
     toast.innerHTML = 'Saved ' + esc(a.download) + ' · <a href="' + url + '" download="' + esc(a.download) + '">download again</a>';

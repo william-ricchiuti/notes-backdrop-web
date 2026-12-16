@@ -710,7 +710,7 @@ async function runEaddrinuse(tmpRoot) {
 async function runEaddrinuseOwnInstance(tmpRoot) {
   const fake = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ app: 'obsidian-live-wallpaper', graphVersion: 1, configVersion: 1 }));
+    res.end(JSON.stringify({ app: 'notes-backdrop-web', graphVersion: 1, configVersion: 1 }));
   });
   const port = await new Promise(resolve => fake.listen(0, '127.0.0.1', () => resolve(fake.address().port)));
   try {
@@ -1267,7 +1267,7 @@ async function runNewRoutes(tmpRoot) {
   const okHost = await runHandler(handler, 'GET', '/api/tags', undefined, { host: 'localhost:3000' });
   assert(okHost.statusCode === 200, `localhost Host must be accepted, got ${okHost.statusCode}`);
   const appState = JSON.parse((await runHandler(handler, "GET", "/api/state", undefined, host)).body);
-  assert(appState.app === "obsidian-live-wallpaper", '/api/state must identify the app (used for own-instance detection)');
+  assert(appState.app === "notes-backdrop-web", '/api/state must identify the app (used for own-instance detection)');
   const note = JSON.parse((await runHandler(handler, 'GET', '/api/note-of-hour?hour=123', undefined, host)).body);
   assert(note.title === 'Alpha' || note.title === 'Beta', `expected a note of the hour, got ${JSON.stringify(note)}`);
   assert(note.excerpt.length > 20 && !note.excerpt.includes('[['), 'expected a plain-text excerpt');
@@ -1491,7 +1491,7 @@ async function runSymlinkFollow(tmpRoot) {
 }
 
 async function main() {
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-live-wallpaper-smoke-'));
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-backdrop-web-smoke-'));
   try {
     runRendererCore();
     runNewCoreHelpers();

@@ -16,8 +16,8 @@ The easy way: install the CLI globally, then let it register a launchd agent
 for you (run this from the folder where you want the config file to live):
 
 ```bash
-npm i -g obsidian-live-wallpaper
-olw install --vault /Users/YOU/path/to/your/vault
+npm i -g notes-backdrop-web
+notes-backdrop-web install --vault /Users/YOU/path/to/your/vault
 ```
 
 It writes the config, then `~/Library/LaunchAgents/com.obsidian-live-wallpaper.<id>.plist`
@@ -25,15 +25,15 @@ It writes the config, then `~/Library/LaunchAgents/com.obsidian-live-wallpaper.<
 and prints the wallpaper URL to paste into Plash. The agent starts at login and
 restarts only after a crash. Logs go to `~/Library/Logs/obsidian-live-wallpaper-<id>.log`.
 
-- `olw install --dry-run …` prints the plist and the `launchctl` commands without doing anything.
-- `olw uninstall` (add `--config <file>` if you used one) stops and removes it.
-- `npx obsidian-live-wallpaper install --vault …` also works, but because npx
+- `notes-backdrop-web install --dry-run …` prints the plist and the `launchctl` commands without doing anything.
+- `notes-backdrop-web uninstall` (add `--config <file>` if you used one) stops and removes it.
+- `npx notes-backdrop-web install --vault …` also works, but because npx
   runs from a temporary cache that can be cleared, it stops and asks you to
   install globally first (`--force` overrides that).
 
 ### Manual setup (fallback)
 
-Save this as `~/Library/LaunchAgents/com.user.vaultwallpaper.plist`, edit the two paths, then run `launchctl load ~/Library/LaunchAgents/com.user.vaultwallpaper.plist`.
+Save this as `~/Library/LaunchAgents/com.user.notes-backdrop-web.plist`, edit the two paths, then run `launchctl load ~/Library/LaunchAgents/com.user.notes-backdrop-web.plist`.
 
 Find your node path first: run `which node` in Terminal and paste the result below.
 
@@ -41,26 +41,26 @@ Find your node path first: run `which node` in Terminal and paste the result bel
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key><string>com.user.vaultwallpaper</string>
+  <key>Label</key><string>com.user.notes-backdrop-web</string>
   <key>ProgramArguments</key>
   <array>
     <string>PASTE_OUTPUT_OF_WHICH_NODE</string>
-    <string>/Users/YOU/path/to/obsidian-live-wallpaper/parser.js</string>
+    <string>/Users/YOU/path/to/notes-backdrop-web/parser.js</string>
   </array>
-  <key>WorkingDirectory</key><string>/Users/YOU/path/to/obsidian-live-wallpaper</string>
+  <key>WorkingDirectory</key><string>/Users/YOU/path/to/notes-backdrop-web</string>
   <key>RunAtLoad</key><true/>
   <!-- Restart only after a crash. A clean exit (for example "already running"
        when another copy holds the port) must not be restarted, or launchd
        relaunches it every 10 seconds forever. -->
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
-  <key>StandardOutPath</key><string>/Users/YOU/Library/Logs/obsidian-live-wallpaper.log</string>
-  <key>StandardErrorPath</key><string>/Users/YOU/Library/Logs/obsidian-live-wallpaper.log</string>
+  <key>StandardOutPath</key><string>/Users/YOU/Library/Logs/notes-backdrop-web.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/Library/Logs/notes-backdrop-web.log</string>
 </dict></plist>
 ```
 
 The server's output (startup lines, `graph: … nodes` after each edit, errors)
-goes to `~/Library/Logs/obsidian-live-wallpaper.log`; open it in Console.app
-or run `tail -f ~/Library/Logs/obsidian-live-wallpaper.log`.
+goes to `~/Library/Logs/notes-backdrop-web.log`; open it in Console.app
+or run `tail -f ~/Library/Logs/notes-backdrop-web.log`.
 
 **Common node paths:**
 - Apple Silicon (M1/M2/M3/M4): `/opt/homebrew/bin/node`

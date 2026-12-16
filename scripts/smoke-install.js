@@ -1,4 +1,4 @@
-// Smoke test for `olw install` / `olw uninstall` (lib/autostart.js).
+// Smoke test for `notes-backdrop-web install` / `notes-backdrop-web uninstall` (lib/autostart.js).
 //
 // Runs every platform's flow against a fake home dir in os.tmpdir() and a
 // recording fake runner. It never calls the real launchctl / systemctl /
@@ -10,7 +10,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const autostart = require('../lib/autostart.js');
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'olw-install-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-backdrop-web-install-'));
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log(`ok   ${name}`); }
@@ -35,16 +35,16 @@ function fixture(platform) {
     return {
       platform, home: 'C:\\Users\\Test User',
       execPath: 'C:\\Program Files\\nodejs\\node.exe',
-      scriptPath: 'C:\\Users\\Test User\\AppData\\Roaming\\npm\\node_modules\\obsidian-live-wallpaper\\bin\\cli.js',
-      configPath: 'C:\\Users\\Test User\\My Vault Config\\olw.config.json',
+      scriptPath: 'C:\\Users\\Test User\\AppData\\Roaming\\npm\\node_modules\\notes-backdrop-web\\bin\\cli.js',
+      configPath: 'C:\\Users\\Test User\\My Vault Config\\notes-backdrop-web.config.json',
       port: 3123
     };
   }
   return {
     platform, home, uid: 501,
     execPath: '/opt/node dir/bin/node',
-    scriptPath: '/usr/local/lib/node_modules/obsidian-live-wallpaper/bin/cli.js',
-    configPath: path.join(base, 'my vault cfg', 'olw.config.json'),
+    scriptPath: '/usr/local/lib/node_modules/notes-backdrop-web/bin/cli.js',
+    configPath: path.join(base, 'my vault cfg', 'notes-backdrop-web.config.json'),
     port: 3123
   };
 }
@@ -192,8 +192,8 @@ test('win32: install creates an ONLOGON task with quoted paths and runs it', () 
   const d = r.desc;
   assert.match(d.taskName, /^ObsidianLiveWallpaper-[0-9a-f]{8}$/);
   const tr = '"C:\\Program Files\\nodejs\\node.exe" ' +
-    '"C:\\Users\\Test User\\AppData\\Roaming\\npm\\node_modules\\obsidian-live-wallpaper\\bin\\cli.js" ' +
-    '--config "C:\\Users\\Test User\\My Vault Config\\olw.config.json"';
+    '"C:\\Users\\Test User\\AppData\\Roaming\\npm\\node_modules\\notes-backdrop-web\\bin\\cli.js" ' +
+    '--config "C:\\Users\\Test User\\My Vault Config\\notes-backdrop-web.config.json"';
   assert.deepStrictEqual(rec.calls, [
     ['schtasks', '/Create', '/SC', 'ONLOGON', '/TN', d.taskName, '/TR', tr, '/RL', 'LIMITED', '/F'],
     ['schtasks', '/Run', '/TN', d.taskName]
@@ -244,8 +244,8 @@ for (const platform of ['darwin', 'linux', 'win32']) {
     const home = path.join(root, `npx-${platform}`);
     fs.mkdirSync(home, { recursive: true });
     const scriptPath = platform === 'win32'
-      ? 'C:\\Users\\Test User\\AppData\\Local\\npm-cache\\_npx\\abc123\\node_modules\\obsidian-live-wallpaper\\bin\\cli.js'
-      : path.join(home, '.npm', '_npx', 'abc123', 'node_modules', 'obsidian-live-wallpaper', 'bin', 'cli.js');
+      ? 'C:\\Users\\Test User\\AppData\\Local\\npm-cache\\_npx\\abc123\\node_modules\\notes-backdrop-web\\bin\\cli.js'
+      : path.join(home, '.npm', '_npx', 'abc123', 'node_modules', 'notes-backdrop-web', 'bin', 'cli.js');
     const opts = { ...f, home: platform === 'win32' ? f.home : home, scriptPath };
     const warns = [];
     const rec = recorder();
@@ -253,7 +253,7 @@ for (const platform of ['darwin', 'linux', 'win32']) {
     assert.strictEqual(r.ok, false);
     assert.ok(r.refused);
     assert.deepStrictEqual(rec.calls, []);
-    assert.ok(warns.join('\n').includes('npm i -g obsidian-live-wallpaper'));
+    assert.ok(warns.join('\n').includes('npm i -g notes-backdrop-web'));
     assert.ok(warns.join('\n').includes('--force'));
     if (platform !== 'win32') assert.ok(!fs.existsSync(path.join(home, 'Library')) && !fs.existsSync(path.join(home, '.config')));
 
@@ -266,7 +266,7 @@ for (const platform of ['darwin', 'linux', 'win32']) {
 
 test('transientReason: node itself inside _npx is flagged; normal paths are not', () => {
   assert.ok(autostart.transientReason('/Users/a/.npm/_npx/x/node', '/usr/lib/cli.js'));
-  assert.strictEqual(autostart.transientReason('/opt/homebrew/bin/node', '/opt/homebrew/lib/node_modules/obsidian-live-wallpaper/bin/cli.js'), null);
+  assert.strictEqual(autostart.transientReason('/opt/homebrew/bin/node', '/opt/homebrew/lib/node_modules/notes-backdrop-web/bin/cli.js'), null);
 });
 
 test('unsupported platform throws a clear error', () => {
@@ -279,7 +279,7 @@ test('cli: install --dry-run validates but writes no config; --help lists instal
   const dir = path.join(root, 'cli');
   const vault = path.join(dir, 'a vault');
   fs.mkdirSync(vault, { recursive: true });
-  const cfg = path.join(dir, 'olw.config.json');
+  const cfg = path.join(dir, 'notes-backdrop-web.config.json');
   const r = spawnSync(process.execPath, [cli, 'install', '--dry-run', '--vault', vault, '--config', cfg, '--port', '3456'],
     { encoding: 'utf8', cwd: dir });
   assert.strictEqual(r.status, 0, r.stderr);
@@ -292,8 +292,32 @@ test('cli: install --dry-run validates but writes no config; --help lists instal
   assert.match(bad.stderr, /Missing --vault/);
 
   const help = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8' });
-  assert.match(help.stdout, /olw install/);
-  assert.match(help.stdout, /olw uninstall/);
+  assert.match(help.stdout, /notes-backdrop-web install/);
+  assert.match(help.stdout, /notes-backdrop-web uninstall/);
+});
+
+test('rename: old config file name and OLW_CONFIG still work; new ones win', () => {
+  const { configPathFromArgs } = require('../parser.js');
+  assert.strictEqual(configPathFromArgs([], { OLW_CONFIG: '/x/old.json' }), path.resolve('/x/old.json'));
+  assert.strictEqual(configPathFromArgs([], { NOTES_BACKDROP_CONFIG: '/x/new.json', OLW_CONFIG: '/x/old.json' }), path.resolve('/x/new.json'));
+  assert.strictEqual(configPathFromArgs(['--config', '/x/arg.json'], { NOTES_BACKDROP_CONFIG: '/x/new.json' }), path.resolve('/x/arg.json'));
+
+  const cli = path.join(__dirname, '..', 'bin', 'cli.js');
+  const dir = path.join(root, 'legacy-config');
+  const vault = path.join(dir, 'vault');
+  fs.mkdirSync(vault, { recursive: true });
+  const env = { ...process.env, NOTES_BACKDROP_CONFIG: '', OLW_CONFIG: '' };
+  const run = () => spawnSync(process.execPath, [cli, 'install', '--dry-run', '--vault', vault], { encoding: 'utf8', cwd: dir, env });
+  let r = run();
+  assert.strictEqual(r.status, 0, r.stderr);
+  assert.ok(r.stdout.includes('notes-backdrop.config.json'), 'new default name with no file present');
+  fs.writeFileSync(path.join(dir, 'obsidian-live-wallpaper.config.json'), JSON.stringify({ vaultPath: vault }));
+  r = run();
+  assert.ok(r.stdout.includes('obsidian-live-wallpaper.config.json'), 'an existing old config file is kept in use');
+  fs.writeFileSync(path.join(dir, 'notes-backdrop.config.json'), JSON.stringify({ vaultPath: vault }));
+  r = run();
+  assert.ok(r.stdout.includes('notes-backdrop.config.json') && !r.stdout.includes('obsidian-live-wallpaper.config.json'), 'the new file wins');
+  assert.ok(fs.existsSync(path.join(dir, 'obsidian-live-wallpaper.config.json')), 'the old file is never removed');
 });
 
 fs.rmSync(root, { recursive: true, force: true });

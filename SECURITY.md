@@ -2,7 +2,7 @@
 
 ## Threat model
 
-Obsidian Live Wallpaper runs entirely on your machine. The Node process:
+Notes Backdrop for the web runs entirely on your machine. The Node process:
 
 - binds its HTTP server to the loopback interface only (`127.0.0.1`), so it is
   not reachable from other devices on your network;

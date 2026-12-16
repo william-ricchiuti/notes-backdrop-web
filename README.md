@@ -1,6 +1,13 @@
-# Obsidian Live Wallpaper
+# Notes Backdrop for the web
 
-[![CI](https://github.com/william-ricchiuti/obsidian-live-wallpaper/actions/workflows/ci.yml/badge.svg)](https://github.com/william-ricchiuti/obsidian-live-wallpaper/actions/workflows/ci.yml)
+Notes Backdrop: your notes link graph as a live Mac wallpaper. This is the web version: it
+runs in a wallpaper host on macOS, Windows and Linux. On a Mac, the native
+[Notes Backdrop](https://github.com/william-ricchiuti/notes-backdrop) app needs no Node or host.
+
+Notes Backdrop was previously called Constellate (and Vault Wallpaper before that). This web
+version was called Obsidian Live Wallpaper (`obsidian-live-wallpaper` on npm).
+
+[![CI](https://github.com/william-ricchiuti/notes-backdrop-web/actions/workflows/ci.yml/badge.svg)](https://github.com/william-ricchiuti/notes-backdrop-web/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520.19-43853d.svg)](https://nodejs.org)
 
@@ -10,14 +17,14 @@
 
 ![Style showcase](docs/style-showcase.jpg)
 
-Obsidian Live Wallpaper turns your vault graph into a live desktop backdrop: glowing nodes, tag-colored clusters, curated visual presets, smarter hub labels, and motion that stays atmospheric instead of noisy. It is built to feel like wallpaper first, graph tooling second.
+Notes Backdrop for the web turns your vault graph into a live desktop backdrop: glowing nodes, tag-colored clusters, curated visual presets, smarter hub labels, and motion that stays atmospheric instead of noisy. It is built to feel like wallpaper first, graph tooling second.
 
 **macOS, Windows, and Linux.**
 
 ## ✨ What's New in v1.3
 
-- **Exact Obsidian links and the open note.** The optional [Live Wallpaper Bridge](obsidian-plugin/README.md) plugin hands the wallpaper Obsidian's own link and tag index, so the graph matches Obsidian's graph view, and the note you have open is highlighted on your desktop (`highlightActiveNote`). Without the plugin, or when notes changed while Obsidian was closed, the server's own scan is used (`graphSource`).
-- **Start at login with one command:** `olw install --vault <path>` sets up launchd (macOS), a systemd user service (Linux) or Task Scheduler (Windows); `olw uninstall` removes it.
+- **Exact Obsidian links and the open note.** The optional [Notes Backdrop Bridge](obsidian-plugin/README.md) plugin hands the wallpaper Obsidian's own link and tag index, so the graph matches Obsidian's graph view, and the note you have open is highlighted on your desktop (`highlightActiveNote`). Without the plugin, or when notes changed while Obsidian was closed, the server's own scan is used (`graphSource`).
+- **Start at login with one command:** `notes-backdrop-web install --vault <path>` sets up launchd (macOS), a systemd user service (Linux) or Task Scheduler (Windows); `notes-backdrop-web uninstall` removes it.
 - **Idles properly.** One new note used to keep the wallpaper at full frame rate until it was deleted; it now drops back to `idleFps`, which defaults to 5. Animated themes (LED, Mycelium, Phosphor, Synapse) keep a smooth 15 fps.
 - **Starts where it left off.** The settled layout is saved, so a reload, host restart or wake from sleep doesn't recompute or reshuffle the graph.
 - **Recovers on its own** after a server restart, a theme that fails to load or throws, or a GPU reset, and stops drawing while Lively pauses it.
@@ -117,7 +124,7 @@ You'll need [Node.js](https://nodejs.org) (v20.19 or newer) and a wallpaper host
 **Quickest start (no clone):**
 
 ```bash
-npx obsidian-live-wallpaper --vault "/path/to/your/Obsidian/vault"
+npx notes-backdrop-web --vault "/path/to/your/Obsidian/vault"
 ```
 
 This writes a small config in the current folder and starts the server. Then
@@ -126,20 +133,20 @@ point your wallpaper host at the printed `http://127.0.0.1:3000` URL.
 **Start it at login:**
 
 ```bash
-npm install -g obsidian-live-wallpaper
-olw install --vault "/path/to/your/Obsidian/vault"
+npm install -g notes-backdrop-web
+notes-backdrop-web install --vault "/path/to/your/Obsidian/vault"
 ```
 
-`olw install` registers a per-user login item (launchd, systemd or Task Scheduler) that
-restarts the server if it crashes; `olw install --dry-run` shows what it would write, and
-`olw uninstall` removes it. Install globally first: an autostart pointing into the
+`notes-backdrop-web install` registers a per-user login item (launchd, systemd or Task Scheduler) that
+restarts the server if it crashes; `notes-backdrop-web install --dry-run` shows what it would write, and
+`notes-backdrop-web uninstall` removes it. Install globally first: an autostart pointing into the
 temporary `npx` cache would break when that cache is cleared.
 
 **Or clone it** (best if you want to customize or contribute):
 
 ```bash
-git clone https://github.com/william-ricchiuti/obsidian-live-wallpaper.git
-cd obsidian-live-wallpaper
+git clone https://github.com/william-ricchiuti/notes-backdrop-web.git
+cd notes-backdrop-web
 npm install
 cp config.example.json config.json
 ```
@@ -163,9 +170,23 @@ Point your wallpaper host to `http://127.0.0.1:3000` (examples below assume the 
 
 Open `http://127.0.0.1:3000/settings.html` to customize the visual settings. `vaultPath` and `port` stay in `config.json`.
 
+### Coming from obsidian-live-wallpaper
+
+The npm package is now `notes-backdrop-web` (commands `notes-backdrop-web` and `nbw`; `olw`
+is gone). Everything you set up keeps working:
+
+- An existing `obsidian-live-wallpaper.config.json` in the folder you run from is still used
+  (a new `notes-backdrop.config.json` there takes priority). `OLW_CONFIG` still works
+  next to the new `NOTES_BACKDROP_CONFIG`.
+- To move a global install: `npm uninstall -g obsidian-live-wallpaper`, then
+  `npm install -g notes-backdrop-web` and run `notes-backdrop-web install` again with the
+  same `--config`. It replaces the old login item (same name) instead of adding a second one.
+- The Obsidian bridge plugin keeps its id and folder (`live-wallpaper-bridge`), and the
+  settings page keeps your light/dark choice and any browser-saved presets.
+
 ### Exact links and the open note (optional Obsidian plugin)
 
-The [Live Wallpaper Bridge](obsidian-plugin/README.md) plugin in `obsidian-plugin/` writes
+The [Notes Backdrop Bridge](obsidian-plugin/README.md) plugin in `obsidian-plugin/` writes
 Obsidian's own resolved links, tags and the currently open note to its plugin folder,
 and the server picks them up automatically. The graph then matches Obsidian exactly, and
 the note you're editing glows on the desktop. It isn't in the community plugin directory

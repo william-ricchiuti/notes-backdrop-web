@@ -10,8 +10,8 @@ Linux has no single wallpaper engine, but the parser and renderer work identical
 ## Install
 
 ```bash
-git clone https://github.com/william-ricchiuti/obsidian-live-wallpaper.git
-cd obsidian-live-wallpaper
+git clone https://github.com/william-ricchiuti/notes-backdrop-web.git
+cd notes-backdrop-web
 npm install
 cp config.example.json config.json
 ```
@@ -81,8 +81,8 @@ The easy way: install the CLI globally, then let it register a systemd user
 service for you (run this from the folder where you want the config file to live):
 
 ```bash
-npm i -g obsidian-live-wallpaper
-olw install --vault /home/you/path/to/your/vault
+npm i -g notes-backdrop-web
+notes-backdrop-web install --vault /home/you/path/to/your/vault
 ```
 
 It writes the config, then `~/.config/systemd/user/obsidian-live-wallpaper-<id>.service`
@@ -90,9 +90,9 @@ It writes the config, then `~/.config/systemd/user/obsidian-live-wallpaper-<id>.
 runs `systemctl --user daemon-reload` and `systemctl --user enable --now`, and
 prints the wallpaper URL. Logs: `journalctl --user -u obsidian-live-wallpaper-<id> -f`.
 
-- `olw install --dry-run …` prints the unit and the `systemctl` commands without doing anything.
-- `olw uninstall` (add `--config <file>` if you used one) disables and removes it.
-- `npx obsidian-live-wallpaper install --vault …` also works, but because npx
+- `notes-backdrop-web install --dry-run …` prints the unit and the `systemctl` commands without doing anything.
+- `notes-backdrop-web uninstall` (add `--config <file>` if you used one) disables and removes it.
+- `npx notes-backdrop-web install --vault …` also works, but because npx
   runs from a temporary cache that can be cleared, it stops and asks you to
   install globally first (`--force` overrides that).
 
@@ -100,16 +100,16 @@ The manual options below do the same thing by hand.
 
 ### Option A: systemd user service
 
-Save this as `~/.config/systemd/user/vault-wallpaper.service`:
+Save this as `~/.config/systemd/user/notes-backdrop-web.service`:
 
 ```ini
 [Unit]
-Description=Obsidian Live Wallpaper parser
+Description=Notes Backdrop for the web parser
 After=graphical-session.target
 
 [Service]
 Type=simple
-WorkingDirectory=/home/you/path/to/obsidian-live-wallpaper
+WorkingDirectory=/home/you/path/to/notes-backdrop-web
 ExecStart=/usr/bin/node parser.js
 Restart=on-failure
 RestartSec=5
@@ -122,10 +122,10 @@ Then enable it:
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now vault-wallpaper
+systemctl --user enable --now notes-backdrop-web
 ```
 
-Check status with `systemctl --user status vault-wallpaper`.
+Check status with `systemctl --user status notes-backdrop-web`.
 
 **Finding your node path**: run `which node` and use the full path in `ExecStart` if `/usr/bin/node` doesn't work (e.g. nvm users might need `/home/you/.nvm/versions/node/vXX.X.X/bin/node`).
 
@@ -133,7 +133,7 @@ Check status with `systemctl --user status vault-wallpaper`.
 
 ```bash
 npm install -g pm2
-pm2 start parser.js --name vault-wallpaper --stop-exit-codes 0
+pm2 start parser.js --name notes-backdrop-web --stop-exit-codes 0
 pm2 save
 pm2 startup
 ```

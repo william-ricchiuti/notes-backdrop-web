@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // CLI entry so the wallpaper can be launched without cloning:
 //
-//   npx obsidian-live-wallpaper --vault ~/Notes [--port 3000]
+//   npx notes-backdrop-web --vault ~/Notes [--port 3000]
 //
 // It scaffolds (or updates) a small config file in the current directory and
 // hands off to the same startApp() used by `npm start`. Static assets are still
@@ -15,7 +15,7 @@ const autostart = require('../lib/autostart.js');
 const { startApp, sanitizePersistedConfig, writeConfigFile } = require('../parser.js');
 
 const rawArgs = process.argv.slice(2);
-// `olw install` / `olw uninstall` register / remove a per-user login item
+// `notes-backdrop-web install` / `notes-backdrop-web uninstall` register / remove a per-user login item
 // (launchd agent, systemd user unit, or scheduled task). See lib/autostart.js.
 const SUBCOMMANDS = new Set(['install', 'uninstall']);
 const subcommand = SUBCOMMANDS.has(rawArgs[0]) ? rawArgs[0] : null;
@@ -35,18 +35,20 @@ function flag(...names) {
 function has(...names) { return names.some(n => args.includes(n)); }
 
 if (has('-h', '--help')) {
-  process.stdout.write(`obsidian-live-wallpaper — your Obsidian vault graph as a live desktop wallpaper
+  process.stdout.write(`notes-backdrop-web — your Obsidian vault graph as a live desktop wallpaper
 
 Usage:
-  npx obsidian-live-wallpaper --vault <path> [--port <n>] [--config <file>]
-  olw install   [--vault <path>] [--port <n>] [--config <file>] [--dry-run] [--force]
-  olw uninstall [--config <file>] [--dry-run]
+  npx notes-backdrop-web --vault <path> [--port <n>] [--config <file>]
+  notes-backdrop-web install   [--vault <path>] [--port <n>] [--config <file>] [--dry-run] [--force]
+  notes-backdrop-web uninstall [--config <file>] [--dry-run]
 
 Options:
   -v, --vault <path>    Absolute path to your Obsidian vault (required first run)
   -p, --port <n>        HTTP port for the wallpaper server (default 3000)
-  -c, --config <file>   Config file to read/write (default ./obsidian-live-wallpaper.config.json;
-                        OLW_CONFIG works too). \`npm start -- --config <file>\` reads the same file.
+  -c, --config <file>   Config file to read/write (default ./notes-backdrop.config.json;
+                        NOTES_BACKDROP_CONFIG or OLW_CONFIG works too; an existing
+                        ./obsidian-live-wallpaper.config.json is used if the new
+                        file isn't there). \`npm start -- --config <file>\` reads the same file.
   -h, --help            Show this help
 
 Autostart:
@@ -57,7 +59,7 @@ Autostart:
   uninstall             Stop and remove the entry \`install\` created for that config file.
   --dry-run             Print the file and commands without writing or running anything.
   --force               Install even when running from a temporary npx cache (not recommended:
-                        run \`npm i -g obsidian-live-wallpaper\` and then \`olw install\`).
+                        run \`npm i -g notes-backdrop-web\` and then \`notes-backdrop-web install\`).
 
 After it starts, point your wallpaper host (Plash / Lively / etc.) at the
 printed http://127.0.0.1:<port> URL, and open /settings.html to customize.
@@ -69,7 +71,17 @@ const dryRun = has('--dry-run');
 const vault = flag('-v', '--vault');
 const port = flag('-p', '--port');
 const configArg = flag('-c', '--config');
-const configPath = path.resolve(process.cwd(), configArg || process.env.OLW_CONFIG || 'obsidian-live-wallpaper.config.json');
+// Default config file. Before the rename to Notes Backdrop it was obsidian-live-wallpaper.config.json:
+// if that exists and the new one doesn't, keep using it in place (never moved or copied), so an
+// existing setup and its autostart entry (named from the config path) stay the same.
+const DEFAULT_CONFIG = 'notes-backdrop.config.json';
+const LEGACY_CONFIG = 'obsidian-live-wallpaper.config.json';
+function defaultConfigName(cwd) {
+  if (!fs.existsSync(path.join(cwd, DEFAULT_CONFIG)) && fs.existsSync(path.join(cwd, LEGACY_CONFIG))) return LEGACY_CONFIG;
+  return DEFAULT_CONFIG;
+}
+const configPath = path.resolve(process.cwd(),
+  configArg || process.env.NOTES_BACKDROP_CONFIG || process.env.OLW_CONFIG || defaultConfigName(process.cwd()));
 
 function autostartOpts(extra) {
   return {

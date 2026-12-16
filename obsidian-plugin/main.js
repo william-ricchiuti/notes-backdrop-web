@@ -1,7 +1,7 @@
 'use strict';
 /* global require, module, setTimeout, clearTimeout, console */
 
-// Live Wallpaper Bridge: hands obsidian-live-wallpaper Obsidian's own link and
+// Notes Backdrop Bridge: hands notes-backdrop-web Obsidian's own link and
 // tag index (graph.json) and the note you have open (active.json). Both files
 // are written into this plugin's folder inside the vault's config dir; the
 // wallpaper server watches them. Plain CommonJS, no build step.

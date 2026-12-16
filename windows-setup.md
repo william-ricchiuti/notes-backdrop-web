@@ -8,8 +8,8 @@
 ## Install
 
 ```powershell
-git clone https://github.com/william-ricchiuti/obsidian-live-wallpaper.git
-cd obsidian-live-wallpaper
+git clone https://github.com/william-ricchiuti/notes-backdrop-web.git
+cd notes-backdrop-web
 npm install
 copy config.example.json config.json
 ```
@@ -71,8 +71,8 @@ The easy way: install the CLI globally, then let it register a scheduled task
 for you (run this from the folder where you want the config file to live):
 
 ```powershell
-npm i -g obsidian-live-wallpaper
-olw install --vault "C:\Users\You\path\to\your\vault"
+npm i -g notes-backdrop-web
+notes-backdrop-web install --vault "C:\Users\You\path\to\your\vault"
 ```
 
 It writes the config, creates a Task Scheduler task `ObsidianLiveWallpaper-<id>`
@@ -81,9 +81,9 @@ it, and prints the wallpaper URL to give Lively. Task Scheduler does **not**
 restart the server if it crashes; run `schtasks /Run /TN "ObsidianLiveWallpaper-<id>"`
 or log out and back in. Check it with `schtasks /Query /TN "ObsidianLiveWallpaper-<id>" /V /FO LIST`.
 
-- `olw install --dry-run …` prints the `schtasks` commands without doing anything.
-- `olw uninstall` (add `--config <file>` if you used one) ends and deletes the task.
-- `npx obsidian-live-wallpaper install --vault …` also works, but because npx
+- `notes-backdrop-web install --dry-run …` prints the `schtasks` commands without doing anything.
+- `notes-backdrop-web uninstall` (add `--config <file>` if you used one) ends and deletes the task.
+- `npx notes-backdrop-web install --vault …` also works, but because npx
   runs from a temporary cache that can be cleared, it stops and asks you to
   install globally first (`--force` overrides that).
 
@@ -96,14 +96,14 @@ The manual options below do the same thing by hand (pm2 also restarts after a cr
 3. **Action**: Start a program.
    - **Program**: `node` (or the full path, e.g. `C:\Program Files\nodejs\node.exe`)
    - **Arguments**: `parser.js`
-   - **Start in**: `C:\Users\You\path\to\obsidian-live-wallpaper`
+   - **Start in**: `C:\Users\You\path\to\notes-backdrop-web`
 4. Check "Open the Properties dialog" → under General, check **Run whether user is logged on or not** if you want it truly background.
 
 ### Option B: pm2
 
 ```powershell
 npm install -g pm2
-pm2 start parser.js --name vault-wallpaper --stop-exit-codes 0
+pm2 start parser.js --name notes-backdrop-web --stop-exit-codes 0
 pm2 save
 pm2 startup
 ```

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-22
+
+### Fixed
+- **An unusual web request could stop the server.** It now gets an error reply, and an error while answering one request can no longer end the process. Everyone should update.
+
+## [notes-backdrop-web 1.3.0] - 2026-12-16
+
+The first release under the new name. The version number starts where
+obsidian-live-wallpaper left off.
+
 ### Changed
 - **Renamed to Notes Backdrop for the web** (was Obsidian Live Wallpaper). The npm package is now `notes-backdrop-web` with the commands `notes-backdrop-web` and `nbw` (`obsidian-live-wallpaper` and `olw` are retired); the repository is `william-ricchiuti/notes-backdrop-web`. The native Mac app is [Notes Backdrop](https://github.com/william-ricchiuti/notes-backdrop).
 - Default config file `notes-backdrop.config.json`; an existing `obsidian-live-wallpaper.config.json` in the working folder is still used when the new one isn't there. `NOTES_BACKDROP_CONFIG` joins `OLW_CONFIG` (still read).

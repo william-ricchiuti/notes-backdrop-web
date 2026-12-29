@@ -472,6 +472,21 @@ async function runDocsRouteGuard() {
   assert(missingRes.statusCode === 404, `expected 404 for a missing docs file, got ${missingRes.statusCode}`);
 }
 
+// 1.3.1: a request target the URL parser rejects used to throw inside the
+// handler, and the unhandled rejection ended the process.
+async function runUnparsableRequestTarget() {
+  const handler = createRequestHandler({ cfg: { vaultPath: '/unused' } });
+
+  // Starts with a slash, so it is read as a path on our own origin.
+  const slashes = await runHandler(handler, 'GET', '//');
+  assert(slashes.statusCode === 404, `expected 404 for "//", got ${slashes.statusCode}`);
+
+  for (const target of ['http://[', 'http://', '']) {
+    const res = await runHandler(handler, 'GET', target);
+    assert(res.statusCode === 400, `expected 400 for ${JSON.stringify(target)}, got ${res.statusCode}`);
+  }
+}
+
 async function run413BodyTooLarge(tmpRoot) {
   const vaultDir = path.join(tmpRoot, 'body-limit-vault');
   writeFile(path.join(vaultDir, 'A.md'), '# A\n');
@@ -1511,6 +1526,7 @@ async function main() {
     await runConfigPatch(tmpRoot);
     await runIncrementalWatcher(tmpRoot);
     await runDocsRouteGuard();
+    await runUnparsableRequestTarget();
     await run413BodyTooLarge(tmpRoot);
     await runIgnorePathsIntegration(tmpRoot);
     await runLiveWatcherWithIgnorePaths(tmpRoot);

@@ -1647,13 +1647,22 @@ async function handleCustomPresets(state, req, res, requestUrl) {
   }
 }
 
+// Request target -> URL, or null when it can't be parsed. The usual form is a
+// path; it is appended to our own origin as text, so nothing in it can be read
+// as a host name. Absolute-form targets are parsed as they are.
+function parseRequestTarget(target) {
+  if (typeof target !== 'string') return null;
+  try { return new URL(target.startsWith('/') ? 'http://127.0.0.1' + target : target); }
+  catch (_) { return null; }
+}
+
 function createRequestHandler(state) {
   if (!state.eventClients) state.eventClients = new Set();
   if (!state.safeConfig) state.safeConfig = buildSafeConfig(state.cfg);
   if (!state.graphVersion) state.graphVersion = 1;
   if (!state.configVersion) state.configVersion = 1;
 
-  return async (req, res) => {
+  const handle = async (req, res) => {
     if (req.method === 'OPTIONS') {
       res.writeHead(204, defaultHeaders('text/plain', DYNAMIC_CACHE_CONTROL));
       res.end();
@@ -1671,7 +1680,12 @@ function createRequestHandler(state) {
       return;
     }
 
-    const requestUrl = new URL(req.url, 'http://127.0.0.1');
+    const requestUrl = parseRequestTarget(req.url);
+    if (!requestUrl) {
+      res.writeHead(400, defaultHeaders('text/plain', DYNAMIC_CACHE_CONTROL));
+      res.end('Bad request');
+      return;
+    }
     const url = requestUrl.pathname;
 
     if (url === '/favicon.ico') {
@@ -1876,6 +1890,19 @@ function createRequestHandler(state) {
       : APP_ASSETS.has(url) ? APP_ASSET_CACHE_CONTROL
       : STATIC_CACHE_CONTROL;
     serveFile(res, filePath, cacheControl);
+  };
+
+  // Backstop: an error in one request answers that request with a 500. Left
+  // unhandled, the rejected promise would end the whole process.
+  return async (req, res) => {
+    try {
+      await handle(req, res);
+    } catch (e) {
+      console.error(`request failed: ${e.message}`);
+      if (res.headersSent || res.writableEnded) { res.destroy(); return; }
+      res.writeHead(500, defaultHeaders('text/plain', DYNAMIC_CACHE_CONTROL));
+      res.end('Internal error');
+    }
   };
 }
 
